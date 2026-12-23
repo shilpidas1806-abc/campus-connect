@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { collection, onSnapshot, addDoc, updateDoc, doc } from "firebase/firestore";
+import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../config/firebase";
 import {
   INITIAL_ATTENDANCE,
@@ -150,15 +150,25 @@ export function DataProvider({ children }) {
     addToast("Announcement published.", "success");
   };
 
-  const sendMessage = (payload) => {
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `msg-${Date.now()}`,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        ...payload,
-      },
-    ]);
+  const sendMessage = async (payload) => {
+    const msg = {
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      read: true,
+      ...payload,
+    };
+    if (isFirebaseConfigured && db) {
+      await addDoc(collection(db, "messages"), msg).catch(() => {});
+    } else {
+      setMessages((prev) => [...prev, { id: `msg-${Date.now()}`, ...msg }]);
+    }
+  };
+
+  const deleteMessage = async (id) => {
+    if (isFirebaseConfigured && db) {
+      await deleteDoc(doc(db, "messages", id)).catch(() => {});
+    }
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+    addToast("Message deleted.", "info");
   };
 
   const markNotificationRead = (id) => {
@@ -248,6 +258,7 @@ export function DataProvider({ children }) {
         addMaterial,
         addAnnouncement,
         sendMessage,
+        deleteMessage,
         markNotificationRead,
         books,
         toggleBookBorrow,

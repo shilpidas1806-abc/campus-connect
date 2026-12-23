@@ -1,13 +1,13 @@
 export const DEMO_USERS = [
   {
     id: "stu-101",
-    name: "Shilpi Das",
-    initials: "SD",
-    email: "shilpi.das@campusconnect.edu",
+    name: "Asmita Lal",
+    initials: "AL",
+    email: "asmita.lal@campusconnect.edu",
     password: "password123",
     role: "student",
     college: "Techno International New Town",
-    university: "Maulana Abul Kalam Azad University of Technology (MAKAUT)",
+    university: "MAKAUT",
     department: "Information Technology",
     course: "B.Tech",
     year: "2nd Year",
@@ -149,7 +149,7 @@ export const INITIAL_ANNOUNCEMENTS = [
 export const INITIAL_MESSAGES = [
   {
     id: "msg-1",
-    sender: "Shilpi Das",
+    sender: "Asmita Lal",
     role: "student",
     channel: "CS301 - DSA Forum",
     text: "Could someone clarify the time complexity of building a Trie from N words of length L?",
@@ -223,8 +223,8 @@ export const INITIAL_LOST_ITEMS = [
     location: "Block B Cafeteria",
     date: "2026-12-21",
     description: "Black backpack with a silver zipper and a small blue keychain.",
-    identifyingInfo: "Contains IT 3rd Sem notebook with Shilpi Das written inside.",
-    reportedBy: "Shilpi Das",
+    identifyingInfo: "Contains IT 3rd Sem notebook with Asmita Lal written inside.",
+    reportedBy: "Asmita Lal",
     status: "Open",
     image: "",
   },

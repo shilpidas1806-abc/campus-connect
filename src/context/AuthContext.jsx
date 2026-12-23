@@ -45,12 +45,12 @@ export function AuthProvider({ children }) {
           } else {
             const fallbackProfile = {
               id: fbUser.uid,
-              name: fbUser.displayName || "Shilpi Das",
-              initials: "SD",
+              name: fbUser.displayName || "Asmita Lal",
+              initials: "AL",
               email: fbUser.email,
               role: "student",
               college: "Techno International New Town",
-              university: "Maulana Abul Kalam Azad University of Technology (MAKAUT)",
+              university: "MAKAUT",
               department: "Information Technology",
               course: "B.Tech",
               year: "2nd Year",
@@ -75,13 +75,34 @@ export function AuthProvider({ children }) {
     return () => unsub();
   }, []);
 
+  const formatAuthError = (err) => {
+    const code = err?.code || "";
+    if (code === "auth/configuration-not-found") {
+      return "Email/Password sign-in is not enabled in Firebase Console (Authentication → Sign-in method → Email/Password).";
+    }
+    if (code === "auth/email-already-in-use") {
+      return "An account with this email already exists.";
+    }
+    if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+      return "Invalid email or password.";
+    }
+    if (code === "auth/weak-password") {
+      return "Password must be at least 6 characters.";
+    }
+    return err?.message || "Authentication failed.";
+  };
+
   const login = async (email, password) => {
     if (isFirebaseConfigured && auth) {
-      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-      const snap = await getDoc(doc(db, "users", cred.user.uid));
-      const profile = snap.exists() ? { id: cred.user.uid, ...snap.data() } : { id: cred.user.uid, email };
-      setUser(profile);
-      return profile;
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+        const snap = await getDoc(doc(db, "users", cred.user.uid));
+        const profile = snap.exists() ? { id: cred.user.uid, ...snap.data() } : { id: cred.user.uid, email };
+        setUser(profile);
+        return profile;
+      } catch (err) {
+        throw new Error(formatAuthError(err));
+      }
     }
 
     const found = users.find(
@@ -114,24 +135,28 @@ export function AuthProvider({ children }) {
       .toUpperCase();
 
     if (isFirebaseConfigured && auth && db) {
-      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-      const newProfile = {
-        name: name.trim(),
-        initials: initials || "SD",
-        email: email.trim().toLowerCase(),
-        role,
-        college: "Techno International New Town",
-        university: "Maulana Abul Kalam Azad University of Technology (MAKAUT)",
-        department: department || "Information Technology",
-        course: "B.Tech",
-        year: role === "student" ? "2nd Year" : undefined,
-        semester: role === "student" ? "3rd Semester" : undefined,
-        location: "West Bengal, India",
-      };
-      await setDoc(doc(db, "users", cred.user.uid), newProfile);
-      const fullUser = { id: cred.user.uid, ...newProfile };
-      setUser(fullUser);
-      return fullUser;
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        const newProfile = {
+          name: name.trim(),
+          initials: initials || "AL",
+          email: email.trim().toLowerCase(),
+          role,
+          college: "Techno International New Town",
+          university: "MAKAUT",
+          department: department || "Information Technology",
+          course: "B.Tech",
+          year: role === "student" ? "2nd Year" : undefined,
+          semester: role === "student" ? "3rd Semester" : undefined,
+          location: "West Bengal, India",
+        };
+        await setDoc(doc(db, "users", cred.user.uid), newProfile);
+        const fullUser = { id: cred.user.uid, ...newProfile };
+        setUser(fullUser);
+        return fullUser;
+      } catch (err) {
+        throw new Error(formatAuthError(err));
+      }
     }
 
     if (users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
@@ -163,15 +188,33 @@ export function AuthProvider({ children }) {
   };
 
   const updateProfile = async (updates) => {
-    if (!user) return;
-    const updated = { ...user, ...updates };
+    if (!user) throw new Error("No authenticated user found.");
+    const nextName = (updates.name ?? user.name ?? "").trim();
+    const nextInitials = nextName
+      ? nextName
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((n) => n[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase()
+      : user.initials || "ST";
+
+    const updated = {
+      ...user,
+      ...updates,
+      name: nextName,
+      initials: nextInitials,
+    };
+
     if (isFirebaseConfigured && db && user.id) {
-      await updateDoc(doc(db, "users", user.id), updates);
+      await setDoc(doc(db, "users", user.id), updated, { merge: true });
     } else {
       setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
       localStorage.setItem("cc_user", JSON.stringify(updated));
     }
     setUser(updated);
+    return updated;
   };
 
   return (

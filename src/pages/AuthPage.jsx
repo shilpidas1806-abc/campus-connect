@@ -7,7 +7,7 @@ export default function AuthPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [role, setRole] = useState("student");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("shilpi.das@campusconnect.edu");
+  const [email, setEmail] = useState("asmita.lal@campusconnect.edu");
   const [password, setPassword] = useState("password123");
   const [department, setDepartment] = useState("Information Technology");
   const [error, setError] = useState("");
@@ -80,7 +80,7 @@ export default function AuthPage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Shilpi Das"
+                    placeholder="Asmita Lal"
                     className="w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
                   />
                 </div>
